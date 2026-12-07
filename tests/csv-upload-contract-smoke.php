@@ -27,7 +27,7 @@ function absint( $value ): int {
 function wp_basename( string $path ): string {
 	return basename( $path );
 }
-function flz_wpdb_objects_is_uploaded_file( string $path ): bool {
+function flz_db_objects_is_uploaded_file( string $path ): bool {
 	return ! empty( $GLOBALS['flz_test_is_uploaded_file'] ) && is_file( $path );
 }
 class WP_Filesystem_Base {}
@@ -43,7 +43,7 @@ function wp_check_filetype_and_ext( string $path, string $filename, array $mimes
 	return $GLOBALS['flz_test_filetype'] ?? array( 'ext' => 'csv', 'type' => 'text/csv' );
 }
 
-require_once dirname( __DIR__ ) . '/flz_wpdb_objects.php';
+require_once dirname( __DIR__ ) . '/flz_db_objects.php';
 
 /** @param callable():void $callback */
 function flz_test_rejects( callable $callback, string $message ): void {
@@ -68,44 +68,44 @@ $_FILES['csv'] = array(
 	'error' => UPLOAD_ERR_OK,
 	'size' => filesize( $path ),
 );
-$rows = flz_wpdb_objects_read_uploaded_csv( 'csv', 'CSV-Test', false );
+$rows = flz_db_objects_read_uploaded_csv( 'csv', 'CSV-Test', false );
 if ( 2 !== count( $rows ) ) {
 	throw new RuntimeException( 'Ein gültiger CSV-Upload wurde nicht vollständig gelesen.' );
 }
 
 $_FILES['csv']['error'] = UPLOAD_ERR_PARTIAL;
 flz_test_rejects(
-	static fn() => flz_wpdb_objects_read_uploaded_csv( 'csv', 'CSV-Test', false ),
+	static fn() => flz_db_objects_read_uploaded_csv( 'csv', 'CSV-Test', false ),
 	'Ein unvollständiger Upload wurde akzeptiert.'
 );
 
 $_FILES['csv']['error'] = UPLOAD_ERR_OK;
 $GLOBALS['flz_test_is_uploaded_file'] = false;
 flz_test_rejects(
-	static fn() => flz_wpdb_objects_read_uploaded_csv( 'csv', 'CSV-Test', false ),
+	static fn() => flz_db_objects_read_uploaded_csv( 'csv', 'CSV-Test', false ),
 	'Eine nicht über HTTP hochgeladene Datei wurde akzeptiert.'
 );
 
 $GLOBALS['flz_test_is_uploaded_file'] = true;
 $_FILES['csv']['size'] = 64;
 flz_test_rejects(
-	static fn() => flz_wpdb_objects_read_uploaded_csv( 'csv', 'CSV-Test', false, ';', 32 ),
+	static fn() => flz_db_objects_read_uploaded_csv( 'csv', 'CSV-Test', false, ';', 32 ),
 	'Eine zu große CSV-Datei wurde akzeptiert.'
 );
 
 $_FILES['csv']['size'] = filesize( $path );
 $GLOBALS['flz_test_filetype'] = array( 'ext' => 'php', 'type' => 'text/x-php' );
 flz_test_rejects(
-	static fn() => flz_wpdb_objects_read_uploaded_csv( 'csv', 'CSV-Test', false ),
+	static fn() => flz_db_objects_read_uploaded_csv( 'csv', 'CSV-Test', false ),
 	'Ein Upload mit ungültigem tatsächlichem Dateityp wurde akzeptiert.'
 );
 
 $GLOBALS['flz_test_filetype'] = array( 'ext' => 'csv', 'type' => 'text/csv' );
 flz_test_rejects(
-	static fn() => flz_wpdb_objects_read_uploaded_csv( 'csv', 'CSV-Test', false, ';', 1024, 1 ),
+	static fn() => flz_db_objects_read_uploaded_csv( 'csv', 'CSV-Test', false, ';', 1024, 1 ),
 	'Eine CSV oberhalb des Zeilenlimits wurde akzeptiert.'
 );
 
 unlink( $path );
 
-echo "OK: flz_wpdb_objects CSV upload contract smoke test\n";
+echo "OK: flz_db_objects CSV upload contract smoke test\n";

@@ -1,4 +1,4 @@
-# Manuelles Abnahmeprotokoll – FLZ WPDB Objects
+# Manuelles Abnahmeprotokoll – FLZ DB Objects
 
 Dieses Formular dokumentiert die Abnahme des exakten Release-Artefakts. Keine
 Secrets, produktiven Pfade oder personenbezogenen Echtdaten eintragen. Pro Fall
@@ -28,7 +28,7 @@ genau ein Ergebnis markieren: `[ ] erfolgreich`, `[ ] nicht erfolgreich` oder
 ### Automatisierter Teilnachweis vom 18. Oktober 2026
 
 - Geprüfter Stand: `47fd02ed900dd2df5039a0e60ac795c0dfd6372d`
-  (`flz_wpdb_objects` 2.0.0).
+  (`flz_db_objects` 2.0.0).
 - `./scripts/check-fast` war erfolgreich: PHP-Syntax sowie die CSV-Upload-,
   Fehlerbehandlungs- und Value-Object-Smokes bestanden. PHPCS lief dabei mit
   der vorhandenen lokalen Toolchain.
@@ -37,10 +37,10 @@ genau ein Ergebnis markieren: `[ ] erfolgreich`, `[ ] nicht erfolgreich` oder
   `flz_ags`. Damit sind ihre Abhängigkeits- sowie CSV- und Download-Sicherheits-
   verträge gegen diesen Providerstand automatisiert belegt.
 - Zwei unabhängige Bauten wurden mit
-  `scripts/verify-component-release flz_wpdb_objects
-  repositories/flz-wpdb-objects /tmp/flz-wpdb-objects-release-verify-20261018`
+  `scripts/verify-component-release flz_db_objects
+  repositories/flz-db-objects /tmp/flz-db-objects-release-verify-20261018`
   bytegleich verifiziert. Das Artefakt
-  `flz_wpdb_objects-2.0.0.zip` hat SHA-256
+  `flz_db_objects-2.0.0.zip` hat SHA-256
   `45f6392c436c7a11fde8536e9c65c919f79136033f737c74fa2e40d97fe1ce73`.
 - Dieser Bau- und Vertragstest ersetzt keine fachlichen CSV-, Fehler- oder
   manuellen Prüffälle; der separate Installations- und Upgrade-Nachweis folgt.
@@ -65,7 +65,7 @@ genau ein Ergebnis markieren: `[ ] erfolgreich`, `[ ] nicht erfolgreich` oder
 ### Technischer ZIP-Teilnachweis vom 22. August 2026
 
 - Umgebung: DDEV, WordPress 7.1, PHP 8.3, MariaDB 10.11.
-- Exaktes Artefakt: `flz_wpdb_objects-2.0.0.zip`, Commit
+- Exaktes Artefakt: `flz_db_objects-2.0.0.zip`, Commit
   `62934a1f65d89d6122e19351a7f23354015f471e`, SHA-256
   `74f9271ab35c73953f2e3949217b1550e0f0749b9a495fb3232041d2f2d32536`.
 - Zwei Bauten waren bytegleich; Archivwurzel, Manifest, SHA und installierter
@@ -98,11 +98,11 @@ genau ein Ergebnis markieren: `[ ] erfolgreich`, `[ ] nicht erfolgreich` oder
 ## Plugin Check (PCP) — 2026-12-07
 
 Offizieller Plugin Check (https://wordpress.org/plugins/plugin-check/) in DDEV (WP 7.1)
-gegen das verifizierte Release-ZIP `build/pub-ready-20261207/flz_wpdb_objects/second/flz_wpdb_objects-2.1.0.zip`
-ausgeführt: `ddev wp plugin check flz_wpdb_objects --format=json`. Ergebnis: **0 ERROR(s)**.
+gegen das verifizierte Release-ZIP `build/pub-ready-20261207/flz_db_objects/second/flz_db_objects-2.1.0.zip`
+ausgeführt: `ddev wp plugin check flz_db_objects --format=json`. Ergebnis: **0 ERROR(s)**.
 Verbleibende WARNINGs (advisory, bewusst akzeptiert): DirectDB/DirectQuery (gebundene
 $wpdb-Nutzung), NonceVerification.Recommended (GET-Lesezugriffe), textdomain_mismatch
-(Header `flz-wpdb-objects`, Code `flz_wpdb_objects`), ggf. trademarked_term („wp“ im Slug
-von flz_wpdb_objects ist laut PCP erlaubt, nur Warning). Details:
+(Header `flz-db-objects`, Code `flz_db_objects`), ggf. trademarked_term („wp“ im Slug
+von flz_db_objects ist laut PCP erlaubt, nur Warning). Details:
 `docs/wordpress-org-veroeffentlichung.md` im Workspace.
 

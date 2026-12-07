@@ -35,13 +35,13 @@ function wp_upload_dir(): array {
 	return $GLOBALS['flz_test_upload_dir'];
 }
 
-require_once dirname( __DIR__ ) . '/flz_wpdb_objects.php';
+require_once dirname( __DIR__ ) . '/flz_db_objects.php';
 
-use flz_wpdb_objects\FlzWpdbObject;
-use flz_wpdb_objects\FlzWpdbObjectsException;
-use flz_wpdb_objects\FlzWpdbTransaction;
+use flz_db_objects\FlzDbObject;
+use flz_db_objects\FlzDbObjectsException;
+use flz_db_objects\FlzDbTransaction;
 
-final class FlzWpdbObjectsFakeWpdb {
+final class FlzDbObjectsFakeWpdb {
 	public string $prefix = 'wp_';
 	public string $last_error = '';
 	public int $insert_id = 0;
@@ -125,7 +125,7 @@ final class FlzWpdbObjectsFakeWpdb {
 	}
 }
 
-class FlzWpdbObjectsTestRelation extends FlzWpdbObject {
+class FlzDbObjectsTestRelation extends FlzDbObject {
 	public static bool $missing = false;
 
 	public function __construct( array $data = [] ) {
@@ -137,11 +137,11 @@ class FlzWpdbObjectsTestRelation extends FlzWpdbObject {
 	}
 }
 
-class FlzWpdbObjectsTestRecord extends FlzWpdbObject {
+class FlzDbObjectsTestRecord extends FlzDbObject {
 	public static bool $fail_after_insert = false;
 	public static int $last_insert_id_seen = 0;
 	public string|null $name = null;
-	public FlzWpdbObjectsTestRelation|null $relation = null;
+	public FlzDbObjectsTestRelation|null $relation = null;
 
 	public function __construct( array $data = [] ) {
 		parent::__construct( $data['id'] ?? null );
@@ -177,7 +177,7 @@ class FlzWpdbObjectsTestRecord extends FlzWpdbObject {
 	}
 }
 
-class FlzWpdbObjectsSnakeCaseRecord extends FlzWpdbObject {
+class FlzDbObjectsSnakeCaseRecord extends FlzDbObject {
 	public static function table_name_for_test(): string {
 		return static::table_name();
 	}
@@ -215,33 +215,33 @@ function flz_test_expect_exception(
 	throw new RuntimeException( 'Test fehlgeschlagen: Erwartete Exception wurde nicht geworfen.' );
 }
 
-$wpdb = new FlzWpdbObjectsFakeWpdb();
+$wpdb = new FlzDbObjectsFakeWpdb();
 $GLOBALS['wpdb'] = $wpdb;
 
 $wpdb->results = [ (object) [ 'id' => 1, 'name' => 'Erfolg' ] ];
-$records = FlzWpdbObjectsTestRecord::get_all_by();
+$records = FlzDbObjectsTestRecord::get_all_by();
 flz_test_check( count( $records ) === 1 && $records[0]->name === 'Erfolg', 'Erfolgreiches Laden fehlgeschlagen.' );
-$record = new FlzWpdbObjectsTestRecord( [ 'name' => 'Erfolg' ] );
+$record = new FlzDbObjectsTestRecord( [ 'name' => 'Erfolg' ] );
 flz_test_check( $record->save() === 1 && $record->id === 41, 'Erfolgreiches INSERT fehlgeschlagen.' );
-flz_test_check( FlzWpdbObjectsTestRecord::$last_insert_id_seen === 41, 'Zentrale Insert-ID für afterInsert-Hooks fehlt.' );
+flz_test_check( FlzDbObjectsTestRecord::$last_insert_id_seen === 41, 'Zentrale Insert-ID für afterInsert-Hooks fehlt.' );
 flz_test_check( $record->save() === 1, 'Erfolgreiches UPDATE fehlgeschlagen.' );
 flz_test_check( $record->delete() === 1, 'Erfolgreiches DELETE fehlgeschlagen.' );
 $wpdb->count = 3;
-flz_test_check( FlzWpdbObjectsTestRecord::count_by() === 3, 'Erfolgreiches COUNT fehlgeschlagen.' );
+flz_test_check( FlzDbObjectsTestRecord::count_by() === 3, 'Erfolgreiches COUNT fehlgeschlagen.' );
 $dauer = ( new FlzZeitraum( [ 'beginn' => 0, 'ende' => 90061 ] ) )->dauer();
 flz_test_check( $dauer['Tage'] === 1 && $dauer['Stunden'] === 1, 'Erfolgreiche Dauerberechnung fehlgeschlagen.' );
 flz_test_check(
-	FlzWpdbObjectsSnakeCaseRecord::table_name_for_test() === 'wp_flz_wpdb_objects_snake_case_records',
+	FlzDbObjectsSnakeCaseRecord::table_name_for_test() === 'wp_flz_db_objects_snake_case_records',
 	'Snake-Case-Tabellenname wurde falsch abgeleitet.'
 );
 
 $wpdb->reset();
 $wpdb->results = [ (object) [ 'id' => 1, 'name' => 'Custom' ] ];
-$records = FlzWpdbObjectsTestRecord::custom_query_for_test();
+$records = FlzDbObjectsTestRecord::custom_query_for_test();
 flz_test_check( count( $records ) === 1 && $records[0]->name === 'Custom', 'Custom-Query-Hydrierung fehlgeschlagen.' );
 
 $wpdb->reset();
-$transaction_result = FlzWpdbTransaction::run( static fn() => 17, 'Erfolgreicher Testvorgang' );
+$transaction_result = FlzDbTransaction::run( static fn() => 17, 'Erfolgreicher Testvorgang' );
 flz_test_check( $transaction_result === 17, 'Transaktions-Rückgabewert ging verloren.' );
 flz_test_check(
 	$wpdb->commands === [ 'start_transaction', 'commit' ],
@@ -250,13 +250,13 @@ flz_test_check(
 
 $wpdb->reset();
 flz_test_expect_exception(
-	static fn() => FlzWpdbTransaction::run(
+	static fn() => FlzDbTransaction::run(
 		static function (): void {
 			throw new RuntimeException( 'Simulierter Callback-Fehler' );
 		},
 		'Fehlgeschlagener Testvorgang'
 	),
-	FlzWpdbObjectsException::class,
+	FlzDbObjectsException::class,
 	[ 'Fehlgeschlagener Testvorgang', 'Simulierter Callback-Fehler' ],
 	true
 );
@@ -268,13 +268,13 @@ flz_test_check(
 $wpdb->reset();
 $wpdb->errors['rollback'] = 'Simulierter ROLLBACK-Fehler';
 flz_test_expect_exception(
-	static fn() => FlzWpdbTransaction::run(
+	static fn() => FlzDbTransaction::run(
 		static function (): void {
 			throw new RuntimeException( 'Simulierter Primärfehler' );
 		},
 		'Doppelter Fehlerfall'
 	),
-	FlzWpdbObjectsException::class,
+	FlzDbObjectsException::class,
 	[ 'Simulierter Primärfehler', 'Rollback fehlgeschlagen', 'Simulierter ROLLBACK-Fehler' ],
 	true
 );
@@ -282,16 +282,16 @@ flz_test_expect_exception(
 $wpdb->reset();
 $wpdb->errors['get_results'] = 'Simulierter SELECT-Fehler';
 flz_test_expect_exception(
-	static fn() => FlzWpdbObjectsTestRecord::get_all_by(),
-	FlzWpdbObjectsException::class,
+	static fn() => FlzDbObjectsTestRecord::get_all_by(),
+	FlzDbObjectsException::class,
 	[ 'Laden von Datensätzen', 'wp_test_records', 'Simulierter SELECT-Fehler' ]
 );
 
 $wpdb->reset();
 $wpdb->throws['get_results'] = new RuntimeException( 'Simulierter Treiberfehler' );
 flz_test_expect_exception(
-	static fn() => FlzWpdbObjectsTestRecord::get_all_by(),
-	FlzWpdbObjectsException::class,
+	static fn() => FlzDbObjectsTestRecord::get_all_by(),
+	FlzDbObjectsException::class,
 	[ 'Laden von Datensätzen', 'Simulierter Treiberfehler' ],
 	true
 );
@@ -299,77 +299,77 @@ flz_test_expect_exception(
 $wpdb->reset();
 $wpdb->errors['prepare'] = 'Simulierter PREPARE-Fehler';
 flz_test_expect_exception(
-	static fn() => FlzWpdbObjectsTestRecord::get_all_by( [ 'name' => 'Test' ] ),
-	FlzWpdbObjectsException::class,
+	static fn() => FlzDbObjectsTestRecord::get_all_by( [ 'name' => 'Test' ] ),
+	FlzDbObjectsException::class,
 	[ 'Vorbereiten der Datensatzabfrage', 'Simulierter PREPARE-Fehler' ]
 );
 
 $wpdb->reset();
 $wpdb->errors['insert'] = 'Simulierter INSERT-Fehler';
-$record = new FlzWpdbObjectsTestRecord( [ 'name' => 'Test' ] );
+$record = new FlzDbObjectsTestRecord( [ 'name' => 'Test' ] );
 flz_test_expect_exception(
 	static fn() => $record->save(),
-	FlzWpdbObjectsException::class,
+	FlzDbObjectsException::class,
 	[ 'Einfügen eines neuen Datensatzes', 'Simulierter INSERT-Fehler' ]
 );
 
 $wpdb->reset();
-FlzWpdbObjectsTestRecord::$fail_after_insert = true;
-$record = new FlzWpdbObjectsTestRecord( [ 'name' => 'Test' ] );
+FlzDbObjectsTestRecord::$fail_after_insert = true;
+$record = new FlzDbObjectsTestRecord( [ 'name' => 'Test' ] );
 flz_test_expect_exception(
 	static fn() => $record->save(),
-	FlzWpdbObjectsException::class,
+	FlzDbObjectsException::class,
 	[ 'afterInsert()', 'Hook absichtlich fehlgeschlagen' ],
 	true
 );
-FlzWpdbObjectsTestRecord::$fail_after_insert = false;
+FlzDbObjectsTestRecord::$fail_after_insert = false;
 
 $wpdb->reset();
 $wpdb->throws['update'] = new RuntimeException( 'Simulierter UPDATE-Treiberfehler' );
-$record = new FlzWpdbObjectsTestRecord( [ 'id' => 9, 'name' => 'Test' ] );
+$record = new FlzDbObjectsTestRecord( [ 'id' => 9, 'name' => 'Test' ] );
 flz_test_expect_exception(
 	static fn() => $record->save(),
-	FlzWpdbObjectsException::class,
+	FlzDbObjectsException::class,
 	[ 'Aktualisieren des Datensatzes mit ID 9', 'UPDATE-Treiberfehler' ],
 	true
 );
 
 flz_test_expect_exception(
-	static fn() => ( new FlzWpdbObjectsTestRecord() )->delete(),
-	FlzWpdbObjectsException::class,
+	static fn() => ( new FlzDbObjectsTestRecord() )->delete(),
+	FlzDbObjectsException::class,
 	[ 'ohne positive ID', 'nicht gelöscht' ]
 );
 
 $wpdb->reset();
 $wpdb->delete_result = 0;
 flz_test_expect_exception(
-	static fn() => ( new FlzWpdbObjectsTestRecord( [ 'id' => 10 ] ) )->delete(),
-	FlzWpdbObjectsException::class,
+	static fn() => ( new FlzDbObjectsTestRecord( [ 'id' => 10 ] ) )->delete(),
+	FlzDbObjectsException::class,
 	[ 'ID 10', 'nicht gefunden' ]
 );
 
 flz_test_expect_exception(
-	static fn() => FlzWpdbObjectsTestRecord::create_table(),
-	FlzWpdbObjectsException::class,
+	static fn() => FlzDbObjectsTestRecord::create_table(),
+	FlzDbObjectsException::class,
 	[ 'kein Tabellenschema' ]
 );
 
-FlzWpdbObjectsTestRelation::$missing = true;
+FlzDbObjectsTestRelation::$missing = true;
 flz_test_expect_exception(
-	static fn() => FlzWpdbObjectsTestRecord::hydrate(
+	static fn() => FlzDbObjectsTestRecord::hydrate(
 		(object) [ 'id' => 1, 'name' => 'Test', 'relation_id' => 77 ]
 	),
-	FlzWpdbObjectsException::class,
+	FlzDbObjectsException::class,
 	[ 'Beziehung "relation"', 'ID 77' ]
 );
-FlzWpdbObjectsTestRelation::$missing = false;
+FlzDbObjectsTestRelation::$missing = false;
 
 $wpdb->reset();
 $wpdb->errors['truncate'] = 'Simulierter TRUNCATE-Fehler';
 $wpdb->errors['enable_fk'] = 'Simulierter FK-Wiederherstellungsfehler';
 flz_test_expect_exception(
-	static fn() => FlzWpdbObjectsTestRecord::truncate_table( true ),
-	FlzWpdbObjectsException::class,
+	static fn() => FlzDbObjectsTestRecord::truncate_table( true ),
+	FlzDbObjectsException::class,
 	[ 'TRUNCATE-Fehler', 'FK-Wiederherstellungsfehler' ],
 	true
 );
@@ -377,26 +377,26 @@ flz_test_expect_exception(
 $wpdb->reset();
 $wpdb->errors['get_var'] = 'Simulierter COUNT-Fehler';
 flz_test_expect_exception(
-	static fn() => FlzWpdbObjectsTestRecord::count_by(),
-	FlzWpdbObjectsException::class,
+	static fn() => FlzDbObjectsTestRecord::count_by(),
+	FlzDbObjectsException::class,
 	[ 'Zählen von Datensätzen', 'Simulierter COUNT-Fehler' ]
 );
 
 flz_test_expect_exception(
-	static fn() => ( new FlzWpdbObjectsTestRecord() )->assignPostData( [], [ 'id' ] ),
+	static fn() => ( new FlzDbObjectsTestRecord() )->assignPostData( [], [ 'id' ] ),
 	InvalidArgumentException::class,
 	[ 'Datenbank-ID', 'nicht' ]
 );
 
 flz_test_expect_exception(
-	static fn() => FlzWpdbObjectsTestRecord::get_by_id( 'keine-id' ),
+	static fn() => FlzDbObjectsTestRecord::get_by_id( 'keine-id' ),
 	InvalidArgumentException::class,
 	[ 'get_by_id()', 'Ganzzahl' ]
 );
 
 flz_test_expect_exception(
 	static fn() => ( new FlzZeitraum() )->dauer(),
-	FlzWpdbObjectsException::class,
+	FlzDbObjectsException::class,
 	[ 'Beginn und Ende' ]
 );
 flz_test_expect_exception(
@@ -406,15 +406,15 @@ flz_test_expect_exception(
 );
 
 flz_test_expect_exception(
-	static fn() => flz_wpdb_objects_create_csv_file( [], [], 'test.csv' ),
+	static fn() => flz_db_objects_create_csv_file( [], [], 'test.csv' ),
 	BadMethodCallException::class,
 	[ 'nicht mehr unterstützt', 'send_csv_download' ]
 );
 
-$filename = 'flz-wpdb-error-test-' . getmypid() . '.csv';
+$filename = 'flz-db-error-test-' . getmypid() . '.csv';
 $path = '/tmp/' . $filename;
 flz_test_expect_exception(
-	static fn() => flz_wpdb_objects_create_csv_file( [], [ 'keine-array-zeile' ], $filename ),
+	static fn() => flz_db_objects_create_csv_file( [], [ 'keine-array-zeile' ], $filename ),
 	BadMethodCallException::class,
 	[ 'nicht mehr unterstützt', 'send_csv_download' ]
 );
@@ -422,6 +422,6 @@ if ( is_file( $path ) ) {
 	throw new RuntimeException( 'Der abgelöste CSV-Dateiexport hat eine öffentliche Datei erzeugt.' );
 }
 
-echo "OK: flz_wpdb_objects error handling smoke test\n";
+echo "OK: flz_db_objects error handling smoke test\n";
 
 // phpcs:enable WordPress.Security.EscapeOutput.ExceptionNotEscaped

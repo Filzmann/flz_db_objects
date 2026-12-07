@@ -1,4 +1,4 @@
-# Roadmap: flz_wpdb_objects
+# Roadmap: flz_db_objects
 
 ## Prüfstatus
 
@@ -17,7 +17,7 @@ ausfüllbare Protokoll liegt unter `docs/manual-acceptance.md`.
 
 ## P1
 
-1. **Erledigt:** `flz_wpdb_objects_create_csv_file()` als öffentlichen Exportpfad ablösen.
+1. **Erledigt:** `flz_db_objects_create_csv_file()` als öffentlichen Exportpfad ablösen.
    Bevorzugter Vertrag: CSV sicher im Speicher erzeugen und nach vorgelagerter
    Autorisierung direkt streamen. Persistente Dateien nur für ausdrücklich
    genehmigte, nicht personenbezogene Anwendungsfälle über WordPress Filesystem

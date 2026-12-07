@@ -25,7 +25,7 @@ jobs:
       - name: Plugin auschecken
         uses: actions/checkout@v7
         with:
-          path: flz_wpdb_objects
+          path: flz_db_objects
       - name: PHP einrichten
         uses: shivammathur/setup-php@v2
         with:
@@ -33,9 +33,9 @@ jobs:
           coverage: none
           tools: composer:v2
       - name: Gesperrte Entwicklungsabhängigkeiten installieren
-        run: composer install --working-dir=flz_wpdb_objects --no-interaction --no-progress --prefer-dist
+        run: composer install --working-dir=flz_db_objects --no-interaction --no-progress --prefer-dist
       - name: Komponentenprüfungen
-        working-directory: flz_wpdb_objects
+        working-directory: flz_db_objects
         run: ./scripts/check-fast
 
   consumers:
@@ -46,7 +46,7 @@ jobs:
       - name: Shared-Plugin auschecken
         uses: actions/checkout@v7
         with:
-          path: flz_wpdb_objects
+          path: flz_db_objects
       - name: Branchgleiche Referenzen bestimmen
         id: related-refs
         env:
@@ -88,7 +88,7 @@ jobs:
           tools: composer:v2
       - name: Gesperrte Entwicklungsabhängigkeiten installieren
         run: |
-          for repository in flz_wpdb_objects flz_elternsprechtag flz_probeunterricht flz_ags; do
+          for repository in flz_db_objects flz_elternsprechtag flz_probeunterricht flz_ags; do
             composer install --working-dir="$repository" --no-interaction --no-progress --prefer-dist
           done
       - name: Verbrauchertests
@@ -105,7 +105,7 @@ jobs:
       - name: Plugin auschecken
         uses: actions/checkout@v7
         with:
-          path: flz_wpdb_objects
+          path: flz_db_objects
       - name: Quality-Workspace-Referenz bestimmen
         id: quality-ref
         env:
@@ -131,13 +131,13 @@ jobs:
           tools: composer:v2
       - name: Gesperrte Coverage-Werkzeuge installieren
         run: |
-          composer install --working-dir=flz_wpdb_objects --no-interaction --no-progress --prefer-dist
+          composer install --working-dir=flz_db_objects --no-interaction --no-progress --prefer-dist
           composer install --working-dir=tagore-plugins/tests/coverage --no-interaction --no-progress --prefer-dist
       - name: PHP-Line-Coverage messen
         run: |
           tagore-plugins/scripts/measure-component-php-coverage \
-            flz_wpdb_objects \
-            flz_wpdb_objects \
+            flz_db_objects \
+            flz_db_objects \
             "$GITHUB_WORKSPACE/tagore-plugins/tests/coverage/vendor/bin/phpcov" \
             "$RUNNER_TEMP/php-coverage"
 
@@ -149,7 +149,7 @@ jobs:
       - name: Plugin auschecken
         uses: actions/checkout@v7
         with:
-          path: flz_wpdb_objects
+          path: flz_db_objects
       - name: Quality-Workspace-Referenz bestimmen
         id: release-quality-ref
         env:
@@ -167,4 +167,4 @@ jobs:
           ref: ${{ steps.release-quality-ref.outputs.ref }}
           path: tagore-plugins
       - name: Reproduzierbares Release-Artefakt prüfen
-        run: tagore-plugins/scripts/verify-component-release flz_wpdb_objects flz_wpdb_objects "$RUNNER_TEMP/release-verification"
+        run: tagore-plugins/scripts/verify-component-release flz_db_objects flz_db_objects "$RUNNER_TEMP/release-verification"

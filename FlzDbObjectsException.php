@@ -1,5 +1,5 @@
 <?php
-namespace flz_wpdb_objects;
+namespace flz_db_objects;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -14,7 +14,7 @@ use Throwable;
  * Vorgang und Kontext. Eine ursprüngliche Exception bleibt über getPrevious()
  * erhalten und kann von aufrufendem Code aussagekräftig protokolliert werden.
  */
-class FlzWpdbObjectsException extends RuntimeException {
+class FlzDbObjectsException extends RuntimeException {
 
 	public static function database(
 		string $operation,

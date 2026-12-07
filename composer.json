@@ -1,5 +1,5 @@
 {
-  "name": "tagore-gymnasium/flz-wpdb-objects",
+  "name": "tagore-gymnasium/flz-db-objects",
   "description": "Shared WordPress database contracts for Tagore plugins.",
   "type": "wordpress-plugin",
   "license": "GPL-2.0-or-later",

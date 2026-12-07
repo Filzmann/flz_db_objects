@@ -1,7 +1,7 @@
-# Regeln für flz_wpdb_objects
+# Regeln für flz_db_objects
 
 Dieses Repository enthält ausschließlich das Shared-Plugin
-`flz_wpdb_objects`. Quellcode wird hier bearbeitet und in WordPress nur per
+`flz_db_objects`. Quellcode wird hier bearbeitet und in WordPress nur per
 Symlink bereitgestellt. Core, fremde Erweiterungen, Uploads, Secrets und
 produktive Konfiguration bleiben außerhalb des Scopes.
 

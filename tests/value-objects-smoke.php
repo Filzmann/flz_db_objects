@@ -13,7 +13,7 @@ function sanitize_email( $value ): string {
 	return (string) filter_var( $value, FILTER_SANITIZE_EMAIL );
 }
 
-require_once dirname( __DIR__ ) . '/flz_wpdb_objects.php';
+require_once dirname( __DIR__ ) . '/flz_db_objects.php';
 
 // Test-Exceptions werden ausschließlich von der CLI ausgewertet.
 // phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped
@@ -27,7 +27,7 @@ function flz_value_objects_check( bool $condition, string $message ): void {
 function flz_value_objects_rejects( callable $callback, string $message_fragment ): void {
 	try {
 		$callback();
-	} catch ( InvalidArgumentException|flz_wpdb_objects\FlzWpdbObjectsException $error ) {
+	} catch ( InvalidArgumentException|flz_db_objects\FlzDbObjectsException $error ) {
 		flz_value_objects_check(
 			str_contains( $error->getMessage(), $message_fragment ),
 			'Fehlermeldung enthält nicht "' . $message_fragment . '".'
@@ -79,6 +79,6 @@ $duration = ( new FlzZeitraum( array( 'beginn' => '10', 'ende' => '70' ) ) )->da
 flz_value_objects_check( 60 === $duration['Dauer in Sekunden'], 'Die Gesamtdauer ist falsch.' );
 flz_value_objects_check( 1 === $duration['Minuten'], 'Die Minutenzerlegung ist falsch.' );
 
-echo "OK: flz_wpdb_objects value objects smoke test\n";
+echo "OK: flz_db_objects value objects smoke test\n";
 
 // phpcs:enable WordPress.Security.EscapeOutput.ExceptionNotEscaped

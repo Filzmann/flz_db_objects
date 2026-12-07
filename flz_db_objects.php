@@ -1,42 +1,42 @@
 <?php
 /*
-Plugin Name: FLZ WPDB Objects
+Plugin Name: FLZ DB Objects
 Description: Stellt WordPress-Datenbankfunktionen als einfache CRUD-Modelle zur Verfügung
 Version: 2.1.0
 Author: Filzmann
 License: GPLv2 or later
 Requires at least: 6.5
 Requires PHP: 8.1
-Text Domain: flz-wpdb-objects
+Text Domain: flz-db-objects
 */
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'FLZ_WPDB_OBJECTS_VERSION', '2.1.0' );
+define( 'FLZ_DB_OBJECTS_VERSION', '2.1.0' );
 
 // Exception-Texte sind interne Logdaten; HTML-Escaping erfolgt erst an der UI-Grenze.
 // phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped
 
-require_once __DIR__ . '/FlzWpdbObject.php';
+require_once __DIR__ . '/FlzDbObject.php';
 require_once __DIR__ . '/FlzPerson.php';
 require_once __DIR__ . '/FlzZeitraum.php';
 require_once __DIR__ . '/FlzCsvImportStage.php';
 
 // Die konkreten Fachplugins verwalten ihre eigenen Tabellen.
-register_activation_hook( __FILE__, 'flz_wpdb_objects_activate' );
-register_deactivation_hook( __FILE__, 'flz_wpdb_objects_deactivate' );
+register_activation_hook( __FILE__, 'flz_db_objects_activate' );
+register_deactivation_hook( __FILE__, 'flz_db_objects_deactivate' );
 
-function flz_wpdb_objects_activate(): void {}
+function flz_db_objects_activate(): void {}
 
 // Bei der Deaktivierung werden absichtlich keine Daten gelöscht.
-function flz_wpdb_objects_deactivate(): void {}
+function flz_db_objects_deactivate(): void {}
 
 /**
  * Verhindert, dass Tabellenkalkulationen CSV-Zellen als Formel ausführen.
  *
  * @param mixed $value Zellwert.
  */
-function flz_wpdb_objects_csv_safe_cell($value): string {
+function flz_db_objects_csv_safe_cell($value): string {
 	$value = (string) $value;
 
 	return preg_match( '/^[=+\-@]/', $value ) ? "'" . $value : $value;
@@ -48,12 +48,12 @@ function flz_wpdb_objects_csv_safe_cell($value): string {
  * @param array<int,mixed> $header Kopfzeile.
  * @param array<int,array<int,mixed>> $rows Datenzeilen.
  *
- * @throws flz_wpdb_objects\FlzWpdbObjectsException Bei Stream-/Schreibfehlern.
+ * @throws flz_db_objects\FlzDbObjectsException Bei Stream-/Schreibfehlern.
  */
-function flz_wpdb_objects_csv_line( array $cells, string $delimiter ): string {
+function flz_db_objects_csv_line( array $cells, string $delimiter ): string {
 	$parts = array();
 	foreach ( $cells as $cell ) {
-		$cell = flz_wpdb_objects_csv_safe_cell( $cell );
+		$cell = flz_db_objects_csv_safe_cell( $cell );
 		if ( strpbrk( $cell, $delimiter . "\"\n\r" ) !== false ) {
 			$cell = '"' . str_replace( '"', '""', $cell ) . '"';
 		}
@@ -62,7 +62,7 @@ function flz_wpdb_objects_csv_line( array $cells, string $delimiter ): string {
 	return implode( $delimiter, $parts ) . "\n";
 }
 
-function flz_wpdb_objects_build_csv_string(
+function flz_db_objects_build_csv_string(
 	array $header,
 	array $rows,
 	string $delimiter = ';',
@@ -71,7 +71,7 @@ function flz_wpdb_objects_build_csv_string(
 	$csv = $with_bom ? chr( 0xEF ) . chr( 0xBB ) . chr( 0xBF ) : '';
 
 	if ( ! empty( $header ) ) {
-		$csv .= flz_wpdb_objects_csv_line( $header, $delimiter );
+		$csv .= flz_db_objects_csv_line( $header, $delimiter );
 	}
 
 	foreach ( $rows as $index => $row ) {
@@ -80,7 +80,7 @@ function flz_wpdb_objects_build_csv_string(
 				'Die CSV-Zeile mit Index "' . (string) $index . '" muss ein Array sein.'
 			);
 		}
-		$csv .= flz_wpdb_objects_csv_line( $row, $delimiter );
+		$csv .= flz_db_objects_csv_line( $row, $delimiter );
 	}
 
 	return $csv;
@@ -95,9 +95,9 @@ function flz_wpdb_objects_build_csv_string(
  *
  * @return array<int,array<int,string|null>>
  *
- * @throws RuntimeException|InvalidArgumentException|flz_wpdb_objects\FlzWpdbObjectsException
+ * @throws RuntimeException|InvalidArgumentException|flz_db_objects\FlzDbObjectsException
  */
-function flz_wpdb_objects_read_uploaded_csv(
+function flz_db_objects_read_uploaded_csv(
 	string $file_field,
 	string $operation,
 	bool $skip_header = true,
@@ -140,7 +140,7 @@ function flz_wpdb_objects_read_uploaded_csv(
 	if ( strtolower( pathinfo( $file_original_name, PATHINFO_EXTENSION ) ) !== 'csv' ) {
 		throw new InvalidArgumentException( 'Das ist keine CSV-Datei.' );
 	}
-	if ( ! flz_wpdb_objects_is_uploaded_file( $file_path ) ) {
+	if ( ! flz_db_objects_is_uploaded_file( $file_path ) ) {
 		throw new RuntimeException( 'Die CSV-Datei stammt nicht aus einem gültigen HTTP-Upload.' );
 	}
 	$actual_size = filesize( $file_path );
@@ -163,13 +163,13 @@ function flz_wpdb_objects_read_uploaded_csv(
 		require_once ABSPATH . 'wp-admin/includes/file.php';
 	}
 	if ( ! WP_Filesystem() || ! $wp_filesystem instanceof WP_Filesystem_Base ) {
-		throw flz_wpdb_objects\FlzWpdbObjectsException::file_system(
+		throw flz_db_objects\FlzDbObjectsException::file_system(
 			'Initialisieren des WP-Dateisystems',
 			$file_original_name
 		);
 	}
 	if ( ! $wp_filesystem->exists( $file_path ) ) {
-		throw flz_wpdb_objects\FlzWpdbObjectsException::file_system(
+		throw flz_db_objects\FlzDbObjectsException::file_system(
 			'Öffnen der CSV-Datei zum Lesen',
 			$file_original_name
 		);
@@ -177,7 +177,7 @@ function flz_wpdb_objects_read_uploaded_csv(
 
 	$content = $wp_filesystem->get_contents( $file_path );
 	if ( false === $content ) {
-		throw flz_wpdb_objects\FlzWpdbObjectsException::file_system(
+		throw flz_db_objects\FlzDbObjectsException::file_system(
 			'Lesen der CSV-Datei',
 			$file_original_name
 		);
@@ -208,7 +208,7 @@ function flz_wpdb_objects_read_uploaded_csv(
 			$rows[] = $cells;
 		}
 	} catch ( Throwable $error ) {
-		$pending_error = flz_wpdb_objects\FlzWpdbObjectsException::operation(
+		$pending_error = flz_db_objects\FlzDbObjectsException::operation(
 			$operation,
 			'CSV-Upload ' . $file_original_name,
 			$error
@@ -225,13 +225,13 @@ function flz_wpdb_objects_read_uploaded_csv(
 /**
  * Kleine testbare Grenze um die PHP-Uploadprüfung.
  */
-if ( ! function_exists( 'flz_wpdb_objects_is_uploaded_file' ) ) {
-	function flz_wpdb_objects_is_uploaded_file( string $path ): bool {
+if ( ! function_exists( 'flz_db_objects_is_uploaded_file' ) ) {
+	function flz_db_objects_is_uploaded_file( string $path ): bool {
 		return is_uploaded_file( $path );
 	}
 }
 
-function flz_wpdb_objects_sanitize_csv_filename( string $filename ): string {
+function flz_db_objects_sanitize_csv_filename( string $filename ): string {
 	$filename = sanitize_file_name( wp_basename( $filename ) );
 	if ( $filename === '' || strtolower( pathinfo( $filename, PATHINFO_EXTENSION ) ) !== 'csv' ) {
 		throw new InvalidArgumentException( 'Der Dateiname muss auf .csv enden.' );
@@ -249,17 +249,17 @@ function flz_wpdb_objects_sanitize_csv_filename( string $filename ): string {
  * @param array<int,array<int,mixed>> $rows   Datenzeilen.
  *
  * @throws InvalidArgumentException                 Bei ungültigem Dateinamen.
- * @throws flz_wpdb_objects\FlzWpdbObjectsException Bei Datei- oder CSV-Fehlern.
+ * @throws flz_db_objects\FlzDbObjectsException Bei Datei- oder CSV-Fehlern.
  */
-function flz_wpdb_objects_create_csv_file(
+function flz_db_objects_create_csv_file(
 	array $header,
 	array $rows,
 	string $filename = 'default.csv'
 ): string {
 	unset( $header, $rows, $filename );
 	throw new BadMethodCallException(
-		'flz_wpdb_objects_create_csv_file() wird seit Version 2.0.0 nicht mehr unterstützt; '
-		. 'nach vorgelagerter Autorisierung ist flz_wpdb_objects_send_csv_download() zu verwenden.'
+		'flz_db_objects_create_csv_file() wird seit Version 2.0.0 nicht mehr unterstützt; '
+		. 'nach vorgelagerter Autorisierung ist flz_db_objects_send_csv_download() zu verwenden.'
 	);
 }
 
@@ -273,16 +273,16 @@ function flz_wpdb_objects_create_csv_file(
  * @param array<int,array<int,mixed>> $rows   Datenzeilen.
  *
  * @throws InvalidArgumentException                 Bei ungültigem Dateinamen.
- * @throws flz_wpdb_objects\FlzWpdbObjectsException Bei CSV-Fehlern.
+ * @throws flz_db_objects\FlzDbObjectsException Bei CSV-Fehlern.
  */
-function flz_wpdb_objects_send_csv_download(
+function flz_db_objects_send_csv_download(
 	array $header,
 	array $rows,
 	string $filename,
 	string $delimiter = ';'
 ): void {
-	$filename = flz_wpdb_objects_sanitize_csv_filename( $filename );
-	$csv      = flz_wpdb_objects_build_csv_string( $header, $rows, $delimiter );
+	$filename = flz_db_objects_sanitize_csv_filename( $filename );
+	$csv      = flz_db_objects_build_csv_string( $header, $rows, $delimiter );
 
 	nocache_headers();
 	header( 'Content-Type: text/csv; charset=utf-8' );

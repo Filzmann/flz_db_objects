@@ -1,6 +1,6 @@
 # Changelog
 
-Alle wesentlichen Änderungen an `flz_wpdb_objects` werden in dieser Datei
+Alle wesentlichen Änderungen an `flz_db_objects` werden in dieser Datei
 dokumentiert. Ein Datum wird erst bei einer tatsächlichen Veröffentlichung
 ergänzt.
 
