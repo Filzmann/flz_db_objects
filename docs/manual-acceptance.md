@@ -95,14 +95,13 @@ genau ein Ergebnis markieren: `[ ] erfolgreich`, `[ ] nicht erfolgreich` oder
 | Gesamtentscheidung | [x] abgenommen [ ] mit Auflagen abgenommen [ ] nicht abgenommen |
 | Name / Datum | Auftraggeber / 19.10.2026 |
 
-## Plugin Check (PCP) — 2026-12-07
+## Plugin Check (PCP) — 2026-12-07 (nach Rename flz_wpdb_objects → flz_db_objects erneut gelaufen)
 
 Offizieller Plugin Check (https://wordpress.org/plugins/plugin-check/) in DDEV (WP 7.1)
 gegen das verifizierte Release-ZIP `build/pub-ready-20261207/flz_db_objects/second/flz_db_objects-2.1.0.zip`
 ausgeführt: `ddev wp plugin check flz_db_objects --format=json`. Ergebnis: **0 ERROR(s)**.
 Verbleibende WARNINGs (advisory, bewusst akzeptiert): DirectDB/DirectQuery (gebundene
 $wpdb-Nutzung), NonceVerification.Recommended (GET-Lesezugriffe), textdomain_mismatch
-(Header `flz-db-objects`, Code `flz_db_objects`), ggf. trademarked_term („wp“ im Slug
-von flz_db_objects ist laut PCP erlaubt, nur Warning). Details:
+(Header `flz-db-objects`, Code `flz_db_objects`), nach dem Rename flz_wpdb_objects → flz_db_objects (2026-12-07) auch ohne trademarked_term. Details:
 `docs/wordpress-org-veroeffentlichung.md` im Workspace.
 
