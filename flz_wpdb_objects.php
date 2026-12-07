@@ -50,77 +50,37 @@ function flz_wpdb_objects_csv_safe_cell($value): string {
  *
  * @throws flz_wpdb_objects\FlzWpdbObjectsException Bei Stream-/Schreibfehlern.
  */
+function flz_wpdb_objects_csv_line( array $cells, string $delimiter ): string {
+	$parts = array();
+	foreach ( $cells as $cell ) {
+		$cell = flz_wpdb_objects_csv_safe_cell( $cell );
+		if ( strpbrk( $cell, $delimiter . "\"\n\r" ) !== false ) {
+			$cell = '"' . str_replace( '"', '""', $cell ) . '"';
+		}
+		$parts[] = $cell;
+	}
+	return implode( $delimiter, $parts ) . "\n";
+}
+
 function flz_wpdb_objects_build_csv_string(
 	array $header,
 	array $rows,
 	string $delimiter = ';',
 	bool $with_bom = true
 ): string {
-	$out = fopen( 'php://temp', 'w+b' );
-	if ( $out === false ) {
-		throw flz_wpdb_objects\FlzWpdbObjectsException::file_system(
-			'Öffnen des temporären CSV-Speichers',
-			'php://temp'
-		);
+	$csv = $with_bom ? chr( 0xEF ) . chr( 0xBB ) . chr( 0xBF ) : '';
+
+	if ( ! empty( $header ) ) {
+		$csv .= flz_wpdb_objects_csv_line( $header, $delimiter );
 	}
 
-	$pending_error = null;
-	try {
-		if ( $with_bom && fwrite( $out, chr( 0xEF ) . chr( 0xBB ) . chr( 0xBF ) ) !== 3 ) {
-			throw flz_wpdb_objects\FlzWpdbObjectsException::file_system(
-				'Schreiben der CSV-Kodierungsmarkierung',
-				'php://temp'
+	foreach ( $rows as $index => $row ) {
+		if ( ! is_array( $row ) ) {
+			throw new InvalidArgumentException(
+				'Die CSV-Zeile mit Index "' . (string) $index . '" muss ein Array sein.'
 			);
 		}
-
-		if ( ! empty( $header ) && fputcsv( $out, array_map( 'flz_wpdb_objects_csv_safe_cell', $header ), $delimiter ) === false ) {
-			throw flz_wpdb_objects\FlzWpdbObjectsException::file_system(
-				'Schreiben der CSV-Kopfzeile',
-				'php://temp'
-			);
-		}
-
-		foreach ( $rows as $index => $row ) {
-			if ( ! is_array( $row ) ) {
-				throw new InvalidArgumentException(
-					'Die CSV-Zeile mit Index "' . (string) $index . '" muss ein Array sein.'
-				);
-			}
-			if ( fputcsv( $out, array_map( 'flz_wpdb_objects_csv_safe_cell', $row ), $delimiter ) === false ) {
-				throw flz_wpdb_objects\FlzWpdbObjectsException::file_system(
-					'Schreiben der CSV-Datenzeile mit Index ' . (string) $index,
-					'php://temp'
-				);
-			}
-		}
-
-		if ( ! rewind( $out ) ) {
-			throw flz_wpdb_objects\FlzWpdbObjectsException::file_system(
-				'Zurücksetzen des CSV-Datenstroms',
-				'php://temp'
-			);
-		}
-
-		$csv = stream_get_contents( $out );
-		if ( $csv === false ) {
-			throw flz_wpdb_objects\FlzWpdbObjectsException::file_system(
-				'Lesen des fertigen CSV-Datenstroms',
-				'php://temp'
-			);
-		}
-	} catch ( Throwable $error ) {
-		$pending_error = $error;
-	}
-
-	if ( ! fclose( $out ) && $pending_error === null ) {
-		throw flz_wpdb_objects\FlzWpdbObjectsException::file_system(
-			'Schließen des temporären CSV-Speichers',
-			'php://temp'
-		);
-	}
-
-	if ( $pending_error !== null ) {
-		throw $pending_error;
+		$csv .= flz_wpdb_objects_csv_line( $row, $delimiter );
 	}
 
 	return $csv;
@@ -198,49 +158,60 @@ function flz_wpdb_objects_read_uploaded_csv(
 		throw new InvalidArgumentException( 'Der tatsächliche Dateityp des Uploads ist keine CSV-Datei.' );
 	}
 
-	error_clear_last();
-	$file_handle = @fopen( $file_path, 'rb' );
-	if ( $file_handle === false ) {
-		$php_error = error_get_last();
+	global $wp_filesystem;
+	if ( ! function_exists( 'WP_Filesystem' ) ) {
+		require_once ABSPATH . 'wp-admin/includes/file.php';
+	}
+	if ( ! WP_Filesystem() || ! $wp_filesystem instanceof WP_Filesystem_Base ) {
+		throw flz_wpdb_objects\FlzWpdbObjectsException::file_system(
+			'Initialisieren des WP-Dateisystems',
+			$file_original_name
+		);
+	}
+	if ( ! $wp_filesystem->exists( $file_path ) ) {
 		throw flz_wpdb_objects\FlzWpdbObjectsException::file_system(
 			'Öffnen der CSV-Datei zum Lesen',
-			$file_original_name,
-			(string) ( $php_error['message'] ?? '' )
+			$file_original_name
 		);
+	}
+
+	$content = $wp_filesystem->get_contents( $file_path );
+	if ( false === $content ) {
+		throw flz_wpdb_objects\FlzWpdbObjectsException::file_system(
+			'Lesen der CSV-Datei',
+			$file_original_name
+		);
+	}
+	if ( strlen( $content ) > $max_bytes ) {
+		throw new InvalidArgumentException( 'Die CSV-Datei überschreitet das erlaubte Größenlimit.' );
 	}
 
 	$rows          = array();
 	$pending_error = null;
 	try {
 		$row_number = 0;
-		while ( ( $line = fgetcsv( $file_handle, 0, $delimiter ) ) !== false ) {
+		foreach ( preg_split( '/\r\n|\r|\n/', rtrim( $content, "\r\n" ) ) as $line ) {
+			if ( '' === $line ) {
+				continue;
+			}
 			++$row_number;
 			if ( $row_number > $max_rows ) {
 				throw new InvalidArgumentException( 'Die CSV-Datei überschreitet das erlaubte Zeilenlimit.' );
 			}
-			if ( count( $line ) > $max_columns ) {
+			$cells = str_getcsv( $line, $delimiter );
+			if ( count( $cells ) > $max_columns ) {
 				throw new InvalidArgumentException( 'Eine CSV-Zeile überschreitet das erlaubte Spaltenlimit.' );
 			}
 			if ( $skip_header && 1 === $row_number ) {
 				continue;
 			}
-			$rows[] = $line;
+			$rows[] = $cells;
 		}
 	} catch ( Throwable $error ) {
 		$pending_error = flz_wpdb_objects\FlzWpdbObjectsException::operation(
 			$operation,
 			'CSV-Upload ' . $file_original_name,
 			$error
-		);
-	}
-
-	error_clear_last();
-	if ( ! @fclose( $file_handle ) && $pending_error === null ) {
-		$php_error = error_get_last();
-		throw flz_wpdb_objects\FlzWpdbObjectsException::file_system(
-			'Schließen der CSV-Datei',
-			$file_original_name,
-			(string) ( $php_error['message'] ?? '' )
 		);
 	}
 

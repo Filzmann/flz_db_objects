@@ -2,36 +2,32 @@
 Contributors: filzmann
 Tags: database, models, crud, developer-tools, infrastructure
 Requires at least: 6.5
-Tested up to: 6.8
+Tested up to: 7.1
 Requires PHP: 8.1
 Stable tag: 2.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Stellt WordPress-Datenbankfunktionen als einfache, transaktionssichere CRUD-Modelle
-mit kontrollierten Custom-Queries und CSV-Import-Staging zur Verfügung. Infrastruktur-
-Komponente für FLZ-Fachplugins — nicht für den Endanwender allein gedacht.
+Database access as simple, transaction-safe CRUD models with bound SQL and CSV import staging. Infrastructure component for FLZ plugins — not intended for end users alone.
 
 == Description ==
 
-FLZ WPDB Objects kapselt den Datenbankzugriff hinter ein kleines, stabiles Vertragsmodell:
+FLZ WPDB Objects encapsulates database access behind a small, stable contract:
 
-* Basisklasse `FlzWpdbObject` mit CRUD, `prepareDataForSaving()`, strikt gebundenen SQL-Werten
-* Transaktions-Helfer `FlzWpdbTransaction` für fachliche Mehrfach-Schreibvorgänge
-* Zentrale Fehlerklasse `FlzWpdbObjectsException` mit datensparsamem Logging
-* CSV-Import-Staging (`FlzCsvImportStage`) mit SHA-256-Nachweis
-* Personen-Basisklasse `FlzPerson` (Name, Vorname, Anrede, E-Mail)
+* Base class `FlzWpdbObject` with CRUD, `prepareDataForSaving()`, strictly bound SQL values
+* Transaction helper `FlzWpdbTransaction` for multi-step writes
+* Central error class `FlzWpdbObjectsException` with data-minimal logging
+* CSV import staging (`FlzCsvImportStage`) with SHA-256 verification
+* Person base class `FlzPerson` (name, first name, salutation, email)
 
-Es werden keine externen Dienste kontaktiert. Alle Eingaben werden validiert und über
-`$wpdb->prepare()` gebunden; Tabellennamen sind statisch.
+No external services are contacted. All input is validated and bound via `$wpdb->prepare()`; table names are static. File access uses the WordPress Filesystem API.
 
 == Installation ==
 
-1. Plugin installieren und aktivieren.
-2. In eigenen Plugins per `Requires Plugins: flz_wpdb_objects` abhängen und die Klassen
-   über den eigenen Autoloader/Require einbinden.
+1. Install and activate the plugin.
+2. In your own plugins, declare `Requires Plugins: flz_wpdb_objects` and load the classes.
 
 == Changelog ==
 
 = 2.1.0 =
-* Stabile Vertragsbasis für FLZ-Fachplugins (CRUD, Transaktionen, CSV-Staging, Fehler-Logging)
+* Stable contract base for FLZ plugins (CRUD, transactions, CSV staging, error logging, Filesystem API)

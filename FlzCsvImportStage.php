@@ -1,4 +1,5 @@
 <?php
+defined( 'ABSPATH' ) || exit;
 
 /**
  * Short-lived, per-user staging for a CSV that has already passed a dry-run.

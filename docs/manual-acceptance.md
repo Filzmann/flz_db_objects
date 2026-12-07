@@ -38,7 +38,7 @@ genau ein Ergebnis markieren: `[ ] erfolgreich`, `[ ] nicht erfolgreich` oder
   verträge gegen diesen Providerstand automatisiert belegt.
 - Zwei unabhängige Bauten wurden mit
   `scripts/verify-component-release flz_wpdb_objects
-  repositories/flz_wpdb_objects /tmp/flz-wpdb-objects-release-verify-20261018`
+  repositories/flz-wpdb-objects /tmp/flz-wpdb-objects-release-verify-20261018`
   bytegleich verifiziert. Das Artefakt
   `flz_wpdb_objects-2.0.0.zip` hat SHA-256
   `45f6392c436c7a11fde8536e9c65c919f79136033f737c74fa2e40d97fe1ce73`.

@@ -1,6 +1,8 @@
 <?php
-
 namespace flz_wpdb_objects;
+
+defined( 'ABSPATH' ) || exit;
+
 
 require_once __DIR__ . '/FlzWpdbObjectsException.php';
 

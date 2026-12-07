@@ -1,6 +1,8 @@
 <?php
-
 namespace flz_wpdb_objects;
+
+defined( 'ABSPATH' ) || exit;
+
 
 use RuntimeException;
 use Throwable;
