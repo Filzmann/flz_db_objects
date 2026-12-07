@@ -8,7 +8,7 @@ Stable tag: 2.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Database access as simple, transaction-safe CRUD models with bound SQL and CSV import staging. Infrastructure component for FLZ plugins — not intended for end users alone.
+Transaction-safe CRUD models with bound SQL and CSV import staging for WordPress plugins. Infrastructure component for FLZ plugins.
 
 == Description ==
 
