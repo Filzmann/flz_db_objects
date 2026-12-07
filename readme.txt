@@ -25,7 +25,7 @@ No external services are contacted. All input is validated and bound via `$wpdb-
 == Installation ==
 
 1. Install and activate the plugin.
-2. In your own plugins, declare `Requires Plugins: flz_db_objects` and load the classes.
+2. In your own plugins, declare `Requires Plugins: flz-db-objects` and load the classes.
 
 == Changelog ==
 
