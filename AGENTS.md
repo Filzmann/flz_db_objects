@@ -10,6 +10,18 @@ Fehlerverträge. Es besitzt keine fachlichen Tabellen, UI, Rollen oder
 Berechtigungsentscheidungen. Öffentliche APIs bleiben rückwärtskompatibel oder
 erhalten einen dokumentierten Migrationspfad und Verbraucherprüfung.
 
+Dual-Use/Vendoring (beschlossen 2026-12-07): Dieses Plugin wird nicht als
+Standalone-Plugin ins wordpress.org-Verzeichnis eingereicht (Libraries werden
+abgelehnt). Stattdessen werden die Runtime-Dateien per
+`scripts/sync-vendored-libs` als Kopie in die `lib/`-Verzeichnisse der
+Fachplugins gepackt. Das Hauptfile ist daher doppel-include-sicher: Konstanten
+sind `defined()`-guarded, Class-Requires `class_exists`-guarded,
+Funktionsdeklarationen stehen in einem `function_exists`-Block, und
+Plugin-Hooks registrieren nur ohne `FLZ_DB_OBJECTS_EMBEDDED`. Tests:
+`tests/embedded-contract-smoke.php`, `tests/standalone-hooks-smoke.php`,
+`tests/double-include-smoke.php`. Nach Änderungen hier immer
+`scripts/sync-vendored-libs` ausführen (Drift-Check in `scripts/check-fast`).
+
 - SQL-Werte binden; dynamische Identifier ausschließlich intern validieren.
 - Destruktive Tabellenmethoden nur hinter einer bereits autorisierten Grenze.
 - CSV-Helfer erzeugen keine dauerhaft öffentliche personenbezogene Datei.

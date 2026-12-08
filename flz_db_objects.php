@@ -12,19 +12,32 @@ Text Domain: flz-db-objects
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'FLZ_DB_OBJECTS_VERSION', '2.1.0' );
+// Dual-Use: Als vendored Kopie in einem Fachplugin ist die Konstante bereits
+// durch den Loader gesetzt; das Sentinel verhindert Redefine-Warnungen.
+defined( 'FLZ_DB_OBJECTS_VERSION' ) || define( 'FLZ_DB_OBJECTS_VERSION', '2.1.0' );
 
 // Exception-Texte sind interne Logdaten; HTML-Escaping erfolgt erst an der UI-Grenze.
 // phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped
 
-require_once __DIR__ . '/FlzDbObject.php';
-require_once __DIR__ . '/FlzPerson.php';
-require_once __DIR__ . '/FlzZeitraum.php';
-require_once __DIR__ . '/FlzCsvImportStage.php';
+// Class-Requires sind class_exists-guarded: Wird die Bibliothek zweimal über
+// verschiedene Pfade geladen (Standalone-Plugin plus vendored Kopie in einem
+// Fachplugin), deklariert nur die zuerst geladene Kopie die Klassen.
+class_exists( 'flz_db_objects\\FlzDbObject' ) || require_once __DIR__ . '/FlzDbObject.php';
+class_exists( 'FlzPerson' ) || require_once __DIR__ . '/FlzPerson.php';
+class_exists( 'FlzZeitraum' ) || require_once __DIR__ . '/FlzZeitraum.php';
+class_exists( 'FlzCsvImportStage' ) || require_once __DIR__ . '/FlzCsvImportStage.php';
 
 // Die konkreten Fachplugins verwalten ihre eigenen Tabellen.
-register_activation_hook( __FILE__, 'flz_db_objects_activate' );
-register_deactivation_hook( __FILE__, 'flz_db_objects_deactivate' );
+// Als vendored Kopie (FLZ_DB_OBJECTS_EMBEDDED) registriert die Bibliothek
+// keine eigenen Plugin-Hooks; das einbettende Fachplugin bleibt alleiniger Owner.
+if ( ! defined( 'FLZ_DB_OBJECTS_EMBEDDED' ) ) {
+	register_activation_hook( __FILE__, 'flz_db_objects_activate' );
+	register_deactivation_hook( __FILE__, 'flz_db_objects_deactivate' );
+}
+
+// Funktionsdeklarationen sind gegen Doppel-Include über verschiedene Pfade
+// gewrappt: Nur die zuerst geladene Kopie deklariert die Funktionen.
+if ( ! function_exists( 'flz_db_objects_activate' ) ) {
 
 function flz_db_objects_activate(): void {}
 
@@ -291,5 +304,7 @@ function flz_db_objects_send_csv_download(
 	echo $csv;
 	exit;
 }
+
+} // end function_exists( 'flz_db_objects_activate' )
 
 // phpcs:enable WordPress.Security.EscapeOutput.ExceptionNotEscaped

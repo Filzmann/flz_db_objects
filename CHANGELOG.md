@@ -6,6 +6,13 @@ ergänzt.
 
 ## Unreleased
 
+- Dual-Use/Vendoring: Konstanten `defined()`-guarded, Class-Requires
+  `class_exists`-guarded, Funktionsdeklarationen in einem `function_exists`-Block,
+  Plugin-Hooks nur ohne `FLZ_DB_OBJECTS_EMBEDDED`. Dadurch als vendored Kopie in
+  Fachplugins ladbar, ohne mit einer Standalone-Kopie zu kollidieren. Tests:
+  `tests/embedded-contract-smoke.php`, `tests/standalone-hooks-smoke.php`,
+  `tests/double-include-smoke.php`. Sync in Fachplugins via Workspace-Skript
+  `scripts/sync-vendored-libs`.
 ## 2.1.0
 
 - Kurzlebige, benutzergebundene Staging-API für bereits geprüfte CSV-Importe
