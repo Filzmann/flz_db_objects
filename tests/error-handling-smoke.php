@@ -16,6 +16,9 @@ function register_deactivation_hook(): void {}
 function wp_unslash( $value ) {
 	return $value;
 }
+function esc_sql( $value ) {
+	return $value;
+}
 function sanitize_email( $value ): string {
 	return (string) filter_var( $value, FILTER_SANITIZE_EMAIL );
 }

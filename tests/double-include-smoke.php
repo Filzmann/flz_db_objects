@@ -23,8 +23,8 @@ require $main; // Kopie B (simulierter zweiter Pfad)
 
 $failures = array();
 
-if ( '2.1.1' !== FLZ_DB_OBJECTS_VERSION ) {
-	$failures[] = 'FLZ_DB_OBJECTS_VERSION ist nach Doppel-Include nicht 2.1.1.';
+if ( '2.1.2' !== FLZ_DB_OBJECTS_VERSION ) {
+	$failures[] = 'FLZ_DB_OBJECTS_VERSION ist nach Doppel-Include nicht 2.1.2.';
 }
 if ( ! class_exists( 'flz_db_objects\\FlzDbObject' ) || ! class_exists( 'flz_db_objects\\FlzDbObjectsException' ) ) {
 	$failures[] = 'Namespaced Klassen fehlen nach Doppel-Include.';

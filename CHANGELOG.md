@@ -13,6 +13,10 @@ ergänzt.
   `tests/embedded-contract-smoke.php`, `tests/standalone-hooks-smoke.php`,
   `tests/double-include-smoke.php`. Sync in Fachplugins via Workspace-Skript
   `scripts/sync-vendored-libs`.
+## 2.1.2 (2026-12-09)
+
+- - PCP-Härtung für den wordpress.org-Scan: Tabellennamen an allen Zuweisungen zusätzlich per `esc_sql()` markiert und `WordPress.DB.DirectDatabaseQuery`-Hinweise in der zentralen DB-Schicht per dokumentiertem `phpcs:ignore` unterdrückt (alle Queries laufen über `prepare()`/validierte Identifier).
+
 ## 2.1.1
 
 - Kurzlebige, benutzergebundene Staging-API für bereits geprüfte CSV-Importe

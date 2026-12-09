@@ -4,7 +4,7 @@ Tags: database, models, crud, developer-tools, infrastructure
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 2.1.1
+Stable tag: 2.1.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -28,6 +28,9 @@ No external services are contacted. All input is validated and bound via `$wpdb-
 2. In your own plugins, declare `Requires Plugins: flz-db-objects` and load the classes.
 
 == Changelog ==
+
+= 2.1.2 =
+* * PCP hardening for the wordpress.org scan: identifiers additionally marked via `esc_sql()`, DirectDatabaseQuery hints in the central DB layer suppressed with documented `phpcs:ignore`.
 
 = 2.1.1 =
 * `FlzDbObjectsException::log_error()` uses `wp_trigger_error()` (WP 6.4+) instead of direct PHP error logging.

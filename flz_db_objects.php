@@ -2,7 +2,7 @@
 /*
 Plugin Name: FLZ DB Objects
 Description: Stellt WordPress-Datenbankfunktionen als einfache CRUD-Modelle zur Verfügung
-Version: 2.1.1
+Version: 2.1.2
 Author: Filzmann
 License: GPLv2 or later
 Requires at least: 6.5
@@ -14,7 +14,7 @@ defined( 'ABSPATH' ) || exit;
 
 // Dual-Use: Als vendored Kopie in einem Fachplugin ist die Konstante bereits
 // durch den Loader gesetzt; das Sentinel verhindert Redefine-Warnungen.
-defined( 'FLZ_DB_OBJECTS_VERSION' ) || define( 'FLZ_DB_OBJECTS_VERSION', '2.1.1' );
+defined( 'FLZ_DB_OBJECTS_VERSION' ) || define( 'FLZ_DB_OBJECTS_VERSION', '2.1.2' );
 
 // Exception-Texte sind interne Logdaten; HTML-Escaping erfolgt erst an der UI-Grenze.
 // phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped
