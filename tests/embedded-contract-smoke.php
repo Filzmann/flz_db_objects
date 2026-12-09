@@ -24,7 +24,7 @@ function register_deactivation_hook( string $file, $callback ): void {
 }
 
 // Sentinel: Eine andere Kopie (Standalone-Plugin oder anderes Fachplugin) war zuerst.
-define( 'FLZ_DB_OBJECTS_VERSION', '2.1.0' );
+define( 'FLZ_DB_OBJECTS_VERSION', '2.1.1' );
 // Embedded-Modus: Plugin-Hooks duerfen nicht registriert werden.
 define( 'FLZ_DB_OBJECTS_EMBEDDED', true );
 
@@ -38,7 +38,7 @@ restore_error_handler();
 
 $failures = array();
 
-if ( '2.1.0' !== FLZ_DB_OBJECTS_VERSION ) {
+if ( '2.1.1' !== FLZ_DB_OBJECTS_VERSION ) {
 	$failures[] = 'FLZ_DB_OBJECTS_VERSION wurde ueberschrieben.';
 }
 if ( array() !== $GLOBALS['flz_test_activation_files'] ) {

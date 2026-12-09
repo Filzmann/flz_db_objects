@@ -6,6 +6,9 @@ ergänzt.
 
 ## Unreleased
 
+- `FlzDbObjectsException::log_error()` protokolliert via `wp_trigger_error()`
+  (WP 6.4+) statt direktem PHP-`error_log` (Plugin-Check DevelopmentFunctions).
+
 - Dual-Use/Vendoring: Konstanten `defined()`-guarded, Class-Requires
   `class_exists`-guarded, Funktionsdeklarationen in einem `function_exists`-Block,
   Plugin-Hooks nur ohne `FLZ_DB_OBJECTS_EMBEDDED`. Dadurch als vendored Kopie in
@@ -13,7 +16,7 @@ ergänzt.
   `tests/embedded-contract-smoke.php`, `tests/standalone-hooks-smoke.php`,
   `tests/double-include-smoke.php`. Sync in Fachplugins via Workspace-Skript
   `scripts/sync-vendored-libs`.
-## 2.1.0
+## 2.1.1
 
 - Kurzlebige, benutzergebundene Staging-API für bereits geprüfte CSV-Importe
   ergänzt; ein Prüfstand wird bei der Bestätigung genau einmal konsumiert.

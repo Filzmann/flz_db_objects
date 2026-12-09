@@ -28,8 +28,8 @@ require $main;
 
 $failures = array();
 
-if ( '2.1.0' !== FLZ_DB_OBJECTS_VERSION ) {
-	$failures[] = 'FLZ_DB_OBJECTS_VERSION ist nach dem Laden nicht 2.1.0.';
+if ( '2.1.1' !== FLZ_DB_OBJECTS_VERSION ) {
+	$failures[] = 'FLZ_DB_OBJECTS_VERSION ist nach dem Laden nicht 2.1.1.';
 }
 if ( array( $main ) !== $GLOBALS['flz_test_activation_files'] ) {
 	$failures[] = 'Standalone-Modus registriert den Activation-Hook nicht am Hauptfile.';

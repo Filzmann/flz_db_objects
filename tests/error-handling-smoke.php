@@ -422,6 +422,14 @@ if ( is_file( $path ) ) {
 	throw new RuntimeException( 'Der abgelöste CSV-Dateiexport hat eine öffentliche Datei erzeugt.' );
 }
 
+$exception_src = (string) file_get_contents( dirname( __DIR__ ) . '/FlzDbObjectsException.php' );
+if ( str_contains( $exception_src, 'error_log(' ) ) {
+	throw new RuntimeException( 'log_error() muss wp_trigger_error() statt error_log() nutzen (PCP DevelopmentFunctions).' );
+}
+if ( ! str_contains( $exception_src, 'wp_trigger_error(' ) ) {
+	throw new RuntimeException( 'log_error() protokolliert nicht via wp_trigger_error().' );
+}
+
 echo "OK: flz_db_objects error handling smoke test\n";
 
 // phpcs:enable WordPress.Security.EscapeOutput.ExceptionNotEscaped
