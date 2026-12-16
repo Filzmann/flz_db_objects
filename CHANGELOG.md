@@ -8,7 +8,7 @@ ergänzt.
 
 - Dual-Use/Vendoring: Konstanten `defined()`-guarded, Class-Requires
   `class_exists`-guarded, Funktionsdeklarationen in einem `function_exists`-Block,
-  Plugin-Hooks nur ohne `FLZ_DB_OBJECTS_EMBEDDED`. Dadurch als vendored Kopie in
+  Plugin-Hooks nur ohne `FLZLIB_DB_OBJECTS_EMBEDDED`. Dadurch als vendored Kopie in
   Fachplugins ladbar, ohne mit einer Standalone-Kopie zu kollidieren. Tests:
   `tests/embedded-contract-smoke.php`, `tests/standalone-hooks-smoke.php`,
   `tests/double-include-smoke.php`. Sync in Fachplugins via Workspace-Skript
@@ -38,5 +38,5 @@ ergänzt.
 
 ## 2.1.1 (2026-12-09)
 
-- `FlzDbObjectsException::log_error()` protokolliert via `wp_trigger_error()`
+- `FlzlibDbObjectsException::log_error()` protokolliert via `wp_trigger_error()`
   (WP 6.4+) statt direktem PHP-`error_log` (Plugin-Check DevelopmentFunctions).

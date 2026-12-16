@@ -15,7 +15,7 @@ function register_deactivation_hook(): void {}
 
 require_once dirname( __DIR__ ) . '/flz_db_objects.php';
 
-use flz_db_objects\FlzDbObject;
+use flzlib_db_objects\FlzlibDbObject;
 
 function flz_db_quoting_check( bool $condition, string $message ): void {
 	if ( ! $condition ) {
@@ -24,7 +24,7 @@ function flz_db_quoting_check( bool $condition, string $message ): void {
 	echo "ok: $message\n";
 }
 
-$ref        = new ReflectionClass( FlzDbObject::class );
+$ref        = new ReflectionClass( FlzlibDbObject::class );
 $validated  = $ref->getMethod( 'validated_identifier' );
 $validated->setAccessible( true );
 $quote      = $ref->getMethod( 'quote_schema_identifiers' );

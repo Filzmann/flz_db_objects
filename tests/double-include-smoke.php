@@ -23,16 +23,16 @@ require $main; // Kopie B (simulierter zweiter Pfad)
 
 $failures = array();
 
-if ( '2.1.2' !== FLZ_DB_OBJECTS_VERSION ) {
-	$failures[] = 'FLZ_DB_OBJECTS_VERSION ist nach Doppel-Include nicht 2.1.2.';
+if ( '2.1.2' !== FLZLIB_DB_OBJECTS_VERSION ) {
+	$failures[] = 'FLZLIB_DB_OBJECTS_VERSION ist nach Doppel-Include nicht 2.1.2.';
 }
-if ( ! class_exists( 'flz_db_objects\\FlzDbObject' ) || ! class_exists( 'flz_db_objects\\FlzDbObjectsException' ) ) {
+if ( ! class_exists( 'flzlib_db_objects\\FlzlibDbObject' ) || ! class_exists( 'flzlib_db_objects\\FlzlibDbObjectsException' ) ) {
 	$failures[] = 'Namespaced Klassen fehlen nach Doppel-Include.';
 }
 if ( ! class_exists( 'FlzPerson' ) || ! class_exists( 'FlzZeitraum' ) || ! class_exists( 'FlzCsvImportStage' ) ) {
 	$failures[] = 'Globale Klassen fehlen nach Doppel-Include.';
 }
-if ( ! function_exists( 'flz_db_objects_csv_safe_cell' ) || ! function_exists( 'flz_db_objects_send_csv_download' ) ) {
+if ( ! function_exists( 'flzlib_db_objects_csv_safe_cell' ) || ! function_exists( 'flzlib_db_objects_send_csv_download' ) ) {
 	$failures[] = 'Globale Funktionen fehlen nach Doppel-Include.';
 }
 
@@ -40,4 +40,4 @@ if ( $failures ) {
 	throw new RuntimeException( implode( ' ', $failures ) );
 }
 
-echo "OK: flz_db_objects double include smoke test\n";
+echo "OK: flzlib_db_objects double include smoke test\n";

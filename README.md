@@ -1,4 +1,4 @@
-# flz_db_objects
+# flzlib_db_objects
 
 Commit-, CI- und Coverage-Gates sind in Übernahmephase 2 enforced. Ein Release
 bleibt bis zur ausgefüllten Abnahme sowie zur Installation und zum Rückbau aus
@@ -38,25 +38,25 @@ zentral geprüft und im Fehlerfall als Modellfehler erklärbar.
 CSV-Ausgabe arbeitet zentral mit Arrays statt mit modellindividuellen
 `getCsvLine()`-Methoden:
 
-- `flz_db_objects_build_csv_string($header, $rows)` erzeugt CSV ausschließlich
+- `flzlib_db_objects_build_csv_string($header, $rows)` erzeugt CSV ausschließlich
   im temporären Speicher.
-- `flz_db_objects_send_csv_download($header, $rows, $filename)` sendet einen
+- `flzlib_db_objects_send_csv_download($header, $rows, $filename)` sendet einen
   Download direkt an den Browser. Berechtigung und Nonce müssen vorher im
   Fachworkflow geprüft worden sein.
-- `flz_db_objects_read_uploaded_csv(...)` validiert PHP-Uploadfehler,
+- `flzlib_db_objects_read_uploaded_csv(...)` validiert PHP-Uploadfehler,
   tatsächlichen HTTP-Upload, `.csv`-Typ sowie standardmäßig maximal 2 MiB,
   10.000 Zeilen und 100 Spalten. Capability und Nonce bleiben Verantwortung
   des Fachworkflows.
 
-`flz_db_objects_create_csv_file()` ist seit 2.0.0 ein absichtlich
+`flzlib_db_objects_create_csv_file()` ist seit 2.0.0 ein absichtlich
 fehlschlagender Migrationspfad und erzeugt keine Datei mehr. Verbraucher müssen
 auf den autorisierten Direktdownload umstellen. CSV-Zellen werden weiterhin
 gegen Tabellenkalkulations-Formeln neutralisiert.
 
 ## Öffentliche API und Kompatibilität
 
-Öffentlich unterstützt werden `FlzDbObject`, `FlzDbTransaction`,
-`FlzDbObjectsException`, die obigen CSV-Funktionen sowie die
+Öffentlich unterstützt werden `FlzlibDbObject`, `FlzlibDbTransaction`,
+`FlzlibDbObjectsException`, die obigen CSV-Funktionen sowie die
 personenbezogenen Basisklassen `FlzPerson` und `FlzZeitraum`. Verbraucher sind
 `flz_ags`, `flz_elternsprechtag` und `flz_probeunterricht`.
 
@@ -75,20 +75,20 @@ aber nicht.
 ## Fehlervertrag
 
 Datenbank-, Modell-, Hook- und Dateisystemfehler werden als
-`flz_db_objects\FlzDbObjectsException` weitergegeben. Beim Ergänzen von
+`flz_db_objects\FlzlibDbObjectsException` weitergegeben. Beim Ergänzen von
 Kontext bleibt die ursprüngliche Exception über `getPrevious()` erhalten.
 Aufrufer sollen die vollständige Kette protokollieren und an der UI-Grenze eine
 separate, escapte Meldung ohne interne Details ausgeben.
 
 Für App-Logging steht zusätzlich
-`FlzDbObjectsException::log_error($error, $plugin_slug, $context)` bereit.
+`FlzlibDbObjectsException::log_error($error, $plugin_slug, $context)` bereit.
 Damit bleibt das Logformat über alle eigenen Plugins gleich: Plugin, fachlicher
 Vorgang und vollständige Ursachekette werden gemeinsam protokolliert. Sichtbare
 Fehlermeldungen bleiben bewusst Aufgabe des jeweiligen Fachplugins.
 
 ## Transaktionen
 
-`FlzDbTransaction::run($callback, $operation)` führt mehrere
+`FlzlibDbTransaction::run($callback, $operation)` führt mehrere
 Modelloperationen atomar aus. Start, Commit und Rollback werden geprüft. Bei
 einem Fehler enthält die weitergereichte Exception den fachlichen Vorgang und
 die ursprüngliche Ursache; schlägt auch das Rollback fehl, werden beide Fehler

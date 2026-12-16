@@ -27,7 +27,7 @@ function flz_value_objects_check( bool $condition, string $message ): void {
 function flz_value_objects_rejects( callable $callback, string $message_fragment ): void {
 	try {
 		$callback();
-	} catch ( InvalidArgumentException|flz_db_objects\FlzDbObjectsException $error ) {
+	} catch ( InvalidArgumentException|flzlib_db_objects\FlzlibDbObjectsException $error ) {
 		flz_value_objects_check(
 			str_contains( $error->getMessage(), $message_fragment ),
 			'Fehlermeldung enthält nicht "' . $message_fragment . '".'
@@ -79,6 +79,6 @@ $duration = ( new FlzZeitraum( array( 'beginn' => '10', 'ende' => '70' ) ) )->da
 flz_value_objects_check( 60 === $duration['Dauer in Sekunden'], 'Die Gesamtdauer ist falsch.' );
 flz_value_objects_check( 1 === $duration['Minuten'], 'Die Minutenzerlegung ist falsch.' );
 
-echo "OK: flz_db_objects value objects smoke test\n";
+echo "OK: flzlib_db_objects value objects smoke test\n";
 
 // phpcs:enable WordPress.Security.EscapeOutput.ExceptionNotEscaped

@@ -1,4 +1,4 @@
-# Regeln für flz_db_objects
+# Regeln für flzlib_db_objects
 
 Dieses Repository enthält ausschließlich das Shared-Plugin
 `flz_db_objects`. Quellcode wird hier bearbeitet und in WordPress nur per
@@ -17,7 +17,7 @@ abgelehnt). Stattdessen werden die Runtime-Dateien per
 Fachplugins gepackt. Das Hauptfile ist daher doppel-include-sicher: Konstanten
 sind `defined()`-guarded, Class-Requires `class_exists`-guarded,
 Funktionsdeklarationen stehen in einem `function_exists`-Block, und
-Plugin-Hooks registrieren nur ohne `FLZ_DB_OBJECTS_EMBEDDED`. Tests:
+Plugin-Hooks registrieren nur ohne `FLZLIB_DB_OBJECTS_EMBEDDED`. Tests:
 `tests/embedded-contract-smoke.php`, `tests/standalone-hooks-smoke.php`,
 `tests/double-include-smoke.php`. Nach Änderungen hier immer
 `scripts/sync-vendored-libs` ausführen (Drift-Check in `scripts/check-fast`).
