@@ -29,7 +29,7 @@ if ( '2.1.2' !== FLZLIB_DB_OBJECTS_VERSION ) {
 if ( ! class_exists( 'flzlib_db_objects\\FlzlibDbObject' ) || ! class_exists( 'flzlib_db_objects\\FlzlibDbObjectsException' ) ) {
 	$failures[] = 'Namespaced Klassen fehlen nach Doppel-Include.';
 }
-if ( ! class_exists( 'FlzPerson' ) || ! class_exists( 'FlzZeitraum' ) || ! class_exists( 'FlzCsvImportStage' ) ) {
+if ( ! class_exists( 'FlzlibPerson' ) || ! class_exists( 'FlzlibZeitraum' ) || ! class_exists( 'FlzlibCsvImportStage' ) ) {
 	$failures[] = 'Globale Klassen fehlen nach Doppel-Include.';
 }
 if ( ! function_exists( 'flzlib_db_objects_csv_safe_cell' ) || ! function_exists( 'flzlib_db_objects_send_csv_download' ) ) {

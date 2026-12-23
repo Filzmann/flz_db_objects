@@ -39,7 +39,7 @@ function flz_value_objects_rejects( callable $callback, string $message_fragment
 	throw new RuntimeException( 'Test fehlgeschlagen: Erwartete Exception wurde nicht geworfen.' );
 }
 
-$person = new FlzPerson(
+$person = new FlzlibPerson(
 	array(
 		'id'        => '17',
 		'name'      => 'Beispiel',
@@ -54,28 +54,28 @@ flz_value_objects_check( 'Alex' === $person->firstName, 'Der Vorname ging verlor
 flz_value_objects_check( 'alex@example.test' === $person->email, 'Die E-Mail-Adresse ging verloren.' );
 flz_value_objects_check( 'Herr' === $person->get_gender_as_anrede(), 'Die männliche Anrede ist falsch.' );
 
-$person = new FlzPerson( array( 'gender' => 'f' ) );
+$person = new FlzlibPerson( array( 'gender' => 'f' ) );
 flz_value_objects_check( 'Frau' === $person->get_gender_as_anrede(), 'Die weibliche Anrede ist falsch.' );
 flz_value_objects_check( null === $person->name, 'Ein fehlender Name wurde nicht als null behandelt.' );
 
-$person = new FlzPerson( array( 'gender' => 'x', 'email' => '' ) );
+$person = new FlzlibPerson( array( 'gender' => 'x', 'email' => '' ) );
 flz_value_objects_check( '' === $person->get_gender_as_anrede(), 'Eine unbekannte Anrede wurde erfunden.' );
 flz_value_objects_check( null === $person->email, 'Eine leere E-Mail-Adresse wurde nicht als null behandelt.' );
 
 flz_value_objects_rejects(
-	static fn() => new FlzPerson( array( 'name' => array( 'nicht', 'skalar' ) ) ),
+	static fn() => new FlzlibPerson( array( 'name' => array( 'nicht', 'skalar' ) ) ),
 	'muss skalar sein'
 );
 flz_value_objects_rejects(
-	static fn() => new FlzZeitraum( array( 'beginn' => 'keine Ganzzahl' ) ),
+	static fn() => new FlzlibZeitraum( array( 'beginn' => 'keine Ganzzahl' ) ),
 	'muss eine Ganzzahl sein'
 );
 flz_value_objects_rejects(
-	static fn() => ( new FlzZeitraum( array( 'beginn' => 20, 'ende' => 10 ) ) )->dauer(),
+	static fn() => ( new FlzlibZeitraum( array( 'beginn' => 20, 'ende' => 10 ) ) )->dauer(),
 	'Ende darf nicht vor dem Beginn liegen'
 );
 
-$duration = ( new FlzZeitraum( array( 'beginn' => '10', 'ende' => '70' ) ) )->dauer();
+$duration = ( new FlzlibZeitraum( array( 'beginn' => '10', 'ende' => '70' ) ) )->dauer();
 flz_value_objects_check( 60 === $duration['Dauer in Sekunden'], 'Die Gesamtdauer ist falsch.' );
 flz_value_objects_check( 1 === $duration['Minuten'], 'Die Minutenzerlegung ist falsch.' );
 

@@ -231,7 +231,7 @@ flz_test_check( $record->save() === 1, 'Erfolgreiches UPDATE fehlgeschlagen.' );
 flz_test_check( $record->delete() === 1, 'Erfolgreiches DELETE fehlgeschlagen.' );
 $wpdb->count = 3;
 flz_test_check( FlzlibDbObjectsTestRecord::count_by() === 3, 'Erfolgreiches COUNT fehlgeschlagen.' );
-$dauer = ( new FlzZeitraum( [ 'beginn' => 0, 'ende' => 90061 ] ) )->dauer();
+$dauer = ( new FlzlibZeitraum( [ 'beginn' => 0, 'ende' => 90061 ] ) )->dauer();
 flz_test_check( $dauer['Tage'] === 1 && $dauer['Stunden'] === 1, 'Erfolgreiche Dauerberechnung fehlgeschlagen.' );
 flz_test_check(
 	FlzlibDbObjectsSnakeCaseRecord::table_name_for_test() === 'wp_flzlib_db_objects_snake_case_records',
@@ -398,12 +398,12 @@ flz_test_expect_exception(
 );
 
 flz_test_expect_exception(
-	static fn() => ( new FlzZeitraum() )->dauer(),
+	static fn() => ( new FlzlibZeitraum() )->dauer(),
 	FlzlibDbObjectsException::class,
 	[ 'Beginn und Ende' ]
 );
 flz_test_expect_exception(
-	static fn() => ( new FlzZeitraum() )->calculateDurations( -1 ),
+	static fn() => ( new FlzlibZeitraum() )->calculateDurations( -1 ),
 	InvalidArgumentException::class,
 	[ 'nicht negativ' ]
 );

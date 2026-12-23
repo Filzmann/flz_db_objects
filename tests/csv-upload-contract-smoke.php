@@ -31,12 +31,12 @@ function flzlib_db_objects_is_uploaded_file( string $path ): bool {
 	return ! empty( $GLOBALS['flz_test_is_uploaded_file'] ) && is_file( $path );
 }
 class WP_Filesystem_Base {}
-class Flz_Test_WP_Filesystem extends WP_Filesystem_Base {
+class FlzlibTestWpFilesystem extends WP_Filesystem_Base {
 	public function exists( string $path ): bool { return is_file( $path ); }
 	public function get_contents( string $path ) { return is_file( $path ) ? file_get_contents( $path ) : false; }
 }
 function WP_Filesystem(): bool {
-	$GLOBALS['wp_filesystem'] = new Flz_Test_WP_Filesystem();
+	$GLOBALS['wp_filesystem'] = new FlzlibTestWpFilesystem();
 	return true;
 }
 function wp_check_filetype_and_ext( string $path, string $filename, array $mimes ): array {
