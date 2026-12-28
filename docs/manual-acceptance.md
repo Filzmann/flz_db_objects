@@ -24,6 +24,7 @@ genau ein Ergebnis markieren: `[ ] erfolgreich`, `[ ] nicht erfolgreich` oder
 | PHP-Line-Coverage / Baseline / Ziel 85 % | | |
 | Provider-/Consumer-Verträge | | |
 | Reproduzierbarkeit und Archivinhalt | | |
+| Acceptance-Prüffälle (alle Fälle, automatisiert via DDEV) | `bash scripts/check-acceptance --only flz_db_objects` aus dem Workspace tagore-plugins (DDEV: ../tagore-local) | alle Fälle bestanden; vollständige Falliste in `docs/acceptance-cases.md` |
 
 ### Automatisierter Teilnachweis vom 18. Oktober 2026
 
