@@ -8,6 +8,9 @@ if ( PHP_SAPI !== 'cli' ) {
 	exit;
 }
 
+// Test-Exceptions und -Ausgaben werden ausschließlich von der CLI ausgewertet.
+// phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped, WordPress.Security.EscapeOutput.OutputNotEscaped
+
 define( 'ABSPATH', '/tmp/' );
 
 function register_activation_hook(): void {}
