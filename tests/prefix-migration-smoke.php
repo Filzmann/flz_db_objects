@@ -44,6 +44,7 @@ function maybe_unserialize( $value ) {
 	return $value;
 }
 
+require_once dirname( __DIR__ ) . '/FlzlibPrefixMigration.php';
 require_once dirname( __DIR__ ) . '/flz_db_objects.php';
 
 /**
@@ -243,5 +244,9 @@ $m5 = new FlzlibPrefixMigration( 'flz_ags_', 'flzags_', 'flag' );
 check( 'renamed() mit Präfix', $m5->renamed( 'flz_ags_x' ) === 'flzags_x' );
 check( 'renamed() ohne Präfix unverändert', $m5->renamed( 'other_x' ) === 'other_x' );
 
-echo $failures ? "\n" . count( $failures ) . " FAILURES\n" : "\nALL OK\n";
-exit( $failures ? 1 : 0 );
+// Kein exit(): Der phpcov-Wrapper muss nach dem Test das Clover-Report schreiben.
+if ( $failures ) {
+	echo "\n" . count( $failures ) . " FAILURES\n";
+	throw new RuntimeException( 'prefix-migration-smoke: ' . count( $failures ) . ' Fehler' );
+}
+echo "\nALL OK\n";
